@@ -1,6 +1,29 @@
 # 生产环境 LoadBalancer 配置
 replicaCount: 3
 
+# 高可用配置
+pdb:
+  create: true
+  minAvailable: 2
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+# 强制反亲和性，确保 Pod 分布在不同的节点上
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+                - new-api
+        topologyKey: kubernetes.io/hostname
+
 config:
   sessionSecret: "your-random-session-secret-here"
   cryptoSecret: "your-random-crypto-secret-here"
@@ -20,11 +43,35 @@ service:
     # service.beta.kubernetes.io/azure-load-balancer-internal: "false"
   externalTrafficPolicy: Local  # 推荐用于保留客户端源 IP
 
+volumes:
+  data:
+    enabled: true
+    # 生产环境建议指定具体的 StorageClass，例如 AWS 的 gp3，GCP 的 pd-ssd
+    # storageClass: "gp3"
+    size: 50Gi
+  logs:
+    enabled: true
+    # storageClass: "gp3"
+    size: 20Gi
+
 database:
   type: postgresql
   postgresql:
     auth:
       postgresPassword: "your-secure-password"
+    primary:
+      persistence:
+        enabled: true
+        size: 50Gi
+        # storageClass: "gp3"
+
+redis:
+  enabled: true
+  master:
+    persistence:
+      enabled: true
+      size: 20Gi
+      # storageClass: "gp3"
 
 ingress:
   enabled: false  # LoadBalancer 已提供外部访问
@@ -42,3 +89,19 @@ autoscaling:
   minReplicas: 3
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
+
+# 节点选择器：将所有服务（包括应用、数据库、Redis）调度到特定节点
+# 请先为目标节点打上标签：kubectl label nodes <your-node-name> role=new-api-node
+nodeSelector:
+  role: new-api-node
+
+# 同样为依赖组件指定节点选择器
+postgresql:
+  primary:
+    nodeSelector:
+      role: new-api-node
+
+redis:
+  master:
+    nodeSelector:
+      role: new-api-node

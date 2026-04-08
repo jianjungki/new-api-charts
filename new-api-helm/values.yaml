@@ -39,8 +39,8 @@ service:
   # loadBalancerIP: ""
   # 可选：外部流量策略
   externalTrafficPolicy: Cluster
-  # 可选：会话亲和性
-  sessionAffinity: None
+  # 可选：会话亲和性 (多副本时建议开启 ClientIP 以保证会话一致性)
+  sessionAffinity: ClientIP
 
 ingress:
   enabled: false  # 使用 LoadBalancer 时通常不需要 Ingress
@@ -61,6 +61,18 @@ resources:
     cpu: 250m
     memory: 256Mi
 
+# High Availability settings
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 25%
+    maxUnavailable: 25%
+
+pdb:
+  create: false
+  minAvailable: 1
+  # maxUnavailable: 1
+
 autoscaling:
   enabled: false
   minReplicas: 1
@@ -72,12 +84,14 @@ volumes:
     enabled: true
     storageClass: ""
     size: 10Gi
-    accessMode: ReadWriteOnce
+    # 多副本共享存储需要 ReadWriteMany (RWX)
+    # 如果您的存储类不支持 RWX，请保持 ReadWriteOnce 并确保所有副本调度到同一节点
+    accessMode: ReadWriteMany
   logs:
     enabled: true
     storageClass: ""
     size: 5Gi
-    accessMode: ReadWriteOnce
+    accessMode: ReadWriteMany
 
 # Database configuration
 database:
@@ -139,4 +153,25 @@ healthCheck:
 
 nodeSelector: {}
 tolerations: []
-affinity: {}
+
+# 默认使用软反亲和性，尽量将 Pod 调度到不同的节点上以保证高可用
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - new-api
+          topologyKey: kubernetes.io/hostname
+
+topologySpreadConstraints: []
+# - maxSkew: 1
+#   topologyKey: topology.kubernetes.io/zone
+#   whenUnsatisfiable: ScheduleAnyway
+#   labelSelector:
+#     matchLabels:
+#       app.kubernetes.io/name: new-api
