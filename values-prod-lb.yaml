@@ -1,0 +1,44 @@
+# 生产环境 LoadBalancer 配置
+replicaCount: 3
+
+config:
+  sessionSecret: "your-random-session-secret-here"
+  cryptoSecret: "your-random-crypto-secret-here"
+
+service:
+  type: LoadBalancer
+  port: 3000
+  annotations:
+    # AWS ELB 注解示例
+    # service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    # service.beta.kubernetes.io/aws-load-balancer-backend-protocol: "tcp"
+    
+    # GCP 注解示例
+    # cloud.google.com/load-balancer-type: "External"
+    
+    # Azure 注解示例
+    # service.beta.kubernetes.io/azure-load-balancer-internal: "false"
+  externalTrafficPolicy: Local  # 推荐用于保留客户端源 IP
+
+database:
+  type: postgresql
+  postgresql:
+    auth:
+      postgresPassword: "your-secure-password"
+
+ingress:
+  enabled: false  # LoadBalancer 已提供外部访问
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70

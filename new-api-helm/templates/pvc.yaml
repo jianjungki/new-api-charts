@@ -1,0 +1,35 @@
+{{- if .Values.volumes.data.enabled -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "new-api.fullname" . }}-data
+  labels:
+    {{- include "new-api.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.volumes.data.accessMode | default "ReadWriteOnce" }}
+  resources:
+    requests:
+      storage: {{ .Values.volumes.data.size | default "10Gi" }}
+  {{- if .Values.volumes.data.storageClass }}
+  storageClassName: {{ .Values.volumes.data.storageClass }}
+  {{- end }}
+---
+{{- end }}
+{{- if .Values.volumes.logs.enabled -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "new-api.fullname" . }}-logs
+  labels:
+    {{- include "new-api.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.volumes.logs.accessMode | default "ReadWriteOnce" }}
+  resources:
+    requests:
+      storage: {{ .Values.volumes.logs.size | default "5Gi" }}
+  {{- if .Values.volumes.logs.storageClass }}
+  storageClassName: {{ .Values.volumes.logs.storageClass }}
+  {{- end }}
+{{- end }}

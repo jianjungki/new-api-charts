@@ -1,0 +1,19 @@
+apiVersion: v2
+name: new-api
+description: A Helm chart for Kubernetes deployment of new-api
+type: application
+version: 0.1.0
+appVersion: "latest"
+dependencies:
+  - name: postgresql
+    version: 12.12.10
+    repository: https://charts.bitnami.com/bitnami
+    condition: database.postgresql.enabled
+  - name: mysql
+    version: 9.14.4
+    repository: https://charts.bitnami.com/bitnami
+    condition: database.mysql.enabled
+  - name: redis
+    version: 18.6.1
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled

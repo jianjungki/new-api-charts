@@ -1,0 +1,142 @@
+# Default values for new-api.
+replicaCount: 1
+
+image:
+  repository: calciumion/new-api
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+
+service:
+  type: LoadBalancer  # 修改为 LoadBalancer
+  port: 3000
+  # LoadBalancer 特定配置
+  annotations: {}
+  # 可选：指定负载均衡器 IP（仅限某些云提供商）
+  # loadBalancerIP: ""
+  # 可选：外部流量策略
+  externalTrafficPolicy: Cluster
+  # 可选：会话亲和性
+  sessionAffinity: None
+
+ingress:
+  enabled: false  # 使用 LoadBalancer 时通常不需要 Ingress
+  className: ""
+  annotations: {}
+  hosts:
+    - host: new-api.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+volumes:
+  data:
+    enabled: true
+    storageClass: ""
+    size: 10Gi
+    accessMode: ReadWriteOnce
+  logs:
+    enabled: true
+    storageClass: ""
+    size: 5Gi
+    accessMode: ReadWriteOnce
+
+# Database configuration
+database:
+  type: postgresql
+  existingSecret: ""
+  postgresql:
+    enabled: true
+    auth:
+      postgresPassword: "123456"
+      database: "new-api"
+      username: "root"
+    primary:
+      persistence:
+        enabled: true
+        size: 20Gi
+  mysql:
+    enabled: false
+    auth:
+      rootPassword: "123456"
+      database: "new-api"
+      username: "root"
+      password: "123456"
+    primary:
+      persistence:
+        enabled: true
+        size: 20Gi
+
+# Redis configuration
+redis:
+  enabled: true
+  auth:
+    enabled: false
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+# Application configuration
+config:
+  timezone: "Asia/Shanghai"
+  errorLogEnabled: true
+  batchUpdateEnabled: true
+  streamingTimeout: 300
+  sessionSecret: ""
+  cryptoSecret: ""
+  syncFrequency: 60
+  googleAnalyticsId: ""
+  umamiWebsiteId: ""
+  umamiScriptUrl: ""
+
+# Health check
+healthCheck:
+  enabled: true
+  path: "/api/status"
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

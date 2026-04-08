@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "new-api.fullname" . }}-config
+  labels:
+    {{- include "new-api.labels" . | nindent 4 }}
+data:
+  TZ: {{ .Values.config.timezone | quote }}
+  SQL_DSN: {{ include "new-api.databaseUrl" . | quote }}
+  REDIS_CONN_STRING: {{ include "new-api.redisUrl" . | quote }}
+  LOG_DIR: "/app/logs"
+  {{- if .Values.config.errorLogEnabled }}
+  ERROR_LOG_ENABLED: "true"
+  {{- end }}
+  {{- if .Values.config.batchUpdateEnabled }}
+  BATCH_UPDATE_ENABLED: "true"
+  {{- end }}
+  {{- if .Values.config.streamingTimeout }}
+  STREAMING_TIMEOUT: {{ .Values.config.streamingTimeout | quote }}
+  {{- end }}
+  {{- if .Values.config.syncFrequency }}
+  SYNC_FREQUENCY: {{ .Values.config.syncFrequency | quote }}
+  {{- end }}
+  {{- if .Values.config.googleAnalyticsId }}
+  GOOGLE_ANALYTICS_ID: {{ .Values.config.googleAnalyticsId | quote }}
+  {{- end }}
+  {{- if .Values.config.umamiWebsiteId }}
+  UMAMI_WEBSITE_ID: {{ .Values.config.umamiWebsiteId | quote }}
+  {{- end }}
+  {{- if .Values.config.umamiScriptUrl }}
+  UMAMI_SCRIPT_URL: {{ .Values.config.umamiScriptUrl | quote }}
+  {{- end }}
