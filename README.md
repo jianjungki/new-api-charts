@@ -65,4 +65,13 @@ If you want to deploy all services (new-api, PostgreSQL, Redis) to specific node
    ```
 2. Then, uncomment and configure the `nodeSelector` sections in `values-prod-lb.yaml`.
 
+### CI/CD
+
+This repository includes a GitHub Actions workflow (`.github/workflows/release.yaml`) that automatically packages and releases the Helm chart whenever changes are pushed to the `main` branch within the `new-api-helm/` directory.
+
+The workflow uses `chart-releaser` to:
+1. Package the Helm chart.
+2. Create a GitHub Release with the package.
+3. Update the `index.yaml` for the Helm repository (typically hosted on GitHub Pages).
+
 For full configuration options, please refer to the `values.yaml` file.

@@ -84,14 +84,12 @@ volumes:
     enabled: true
     storageClass: ""
     size: 10Gi
-    # 多副本共享存储需要 ReadWriteMany (RWX)
-    # 如果您的存储类不支持 RWX，请保持 ReadWriteOnce 并确保所有副本调度到同一节点
-    accessMode: ReadWriteMany
+    accessMode: ReadWriteOnce
   logs:
     enabled: true
     storageClass: ""
     size: 5Gi
-    accessMode: ReadWriteMany
+    accessMode: ReadWriteOnce
 
 # Database configuration
 database:
